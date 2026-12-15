@@ -24,12 +24,12 @@
         },
         {
             "name": "Class C2",
-            "required": ["mecA"],
+            "required": ["mecA", "fusC"],
             "any_of": ["IS431", "IS431_1", "IS431_2"],
             "excluded": ["IS1272", "mecI"],
             "orientation": "opposite",
-            "description": "IS431-mecA-mecR1(truncated)-IS431 (opposite orientation)",
-            "note": "IS431 copies in opposite orientations"
+            "description": "IS431-fusC-mecA-mecR1(truncated)-IS431 (opposite orientation)",
+            "note": "IS431 copies in opposite orientations. fusC is the defining marker of this complex, so class C2 without fusC is not SCCmec type V"
         },
         {
             "name": "Class C",

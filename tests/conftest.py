@@ -59,7 +59,21 @@ def type_IV_hits():
 @pytest.fixture
 def type_V_hits():
     """Type V (5C2): Class C2 + ccr Type 5 (ccrC1). Ref: WIS.
-    IS431 copies in opposite orientations."""
+    IS431 copies in opposite orientations. fusC is the defining marker of the
+    class C2 mec complex, so a genuine type V element carries it."""
+    return [
+        make_hit("mecA"), make_hit("mecR1"), make_hit("fusC"),
+        make_hit("IS431_1", strand="+"), make_hit("IS431_2", strand="-"),
+        make_hit("ccrC1"),
+    ]
+
+
+@pytest.fixture
+def typeV_no_fusC_hits():
+    """Class-C2-like element with NO fusC. Observed in the 48-sample ONT rerun:
+    s3 (ST1482), s53 (ST30) and s7 (ST361) were called Type V by a rules set
+    that did not require fusC, while an independent BLASTN of the assemblies
+    found no fusC at >=98% identity. Such an element is not type V."""
     return [
         make_hit("mecA"), make_hit("mecR1"),
         make_hit("IS431_1", strand="+"), make_hit("IS431_2", strand="-"),
