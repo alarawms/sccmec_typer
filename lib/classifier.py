@@ -178,6 +178,26 @@ def classify_sccmec(hits_list):
     # Step 1: mec complex
     mec_complex = _classify_mec_complex(genes_found, hits_list, rules)
 
+    # Class C2 concordance check. The class C2 mec complex of SCCmec V is
+    # IS431-fusC-mecA-mecR1(truncated)-IS431 with the IS431 copies in opposite
+    # orientation: fusC IS the defining marker of that complex. When the
+    # orientation and mecA are there but fusC is not, the element must not be
+    # reported as type V -- say so explicitly instead of letting it fall through
+    # to "Unknown" with no explanation.
+    if "mecA" in genes_found and "fusC" not in genes_found:
+        is431_orientation = _determine_is431_orientation(hits_list)
+        if is431_orientation == "opposite":
+            warnings.append(
+                "Class C2-like IS431 orientation without fusC: not SCCmec type V "
+                "(the class C2 mec complex IS IS431-fusC-mecA; confirm fusC absence "
+                "independently, e.g. BLASTN of the assembly against a fusC reference)"
+            )
+        elif "IS1272" in genes_found:
+            warnings.append(
+                "mecA present with IS1272 and no fusC: class B mec complex, "
+                "fusC not expected for this class"
+            )
+
     # Step 2: ccr complex
     ccr_types = _classify_ccr_complex(genes_found, rules)
     ccr_complex = " / ".join(sorted(ccr_types)) if ccr_types else "Negative"
