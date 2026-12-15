@@ -203,6 +203,37 @@ When `estimation` is `null`, the type was either definitively assigned (Positive
 6. **Score** confidence at gene, component, and type levels
 7. **Generate** visualization and reports
 
+### The class C2 mec complex requires fusC
+
+SCCmec **type V is defined by its class C2 mec complex**, and that complex *is*
+`IS431 - fusC - mecA - mecR1(truncated) - IS431` with the two IS431 copies in
+opposite orientation. `fusC` (fusidic-acid resistance protein) is not a passenger
+on that complex; it is the feature that separates class C2 from class C1.
+
+`db/rules.json` therefore lists `fusC` in the `required` set for `Class C2`.
+An element carrying `mecA` plus oppositely-oriented IS431 copies but **no**
+`fusC` is no longer reported as type V. The case is emitted as a warning rather
+than passing silently:
+
+```
+Class C2-like IS431 orientation without fusC: not SCCmec type V (the class C2
+mec complex IS IS431-fusC-mecA; confirm fusC absence independently, e.g.
+BLASTN of the assembly against a fusC reference)
+```
+
+**Why:** on a 48-sample long-read (ONT) cohort run through staphIT2, three
+isolates -- s3 (ST1482), s53 (ST30) and s7 (ST361) -- were typed **Type V** by a
+rules set that did not require `fusC`, while an independent BLASTN of the same
+fresh assemblies found no `fusC` at >=98% identity. Those were over-calls, not
+genuine type V elements. The `fusC` reference target
+(`fusC__KF527883.1|V`, the annotated CDS at KF527883.1:22350-22988 from the
+SCCfusC element) was added to `db/sccmec_targets.fasta` so the gene can actually
+be detected.
+
+The ccr complex call is unaffected -- `ccrC1` / `Type 5` is still reported, so
+downstream J-region analysis keeps working on elements the mec complex cannot
+type.
+
 ## References
 
 - IWG-SCC Guidelines: [Antimicrobial Agents and Chemotherapy, 2009](https://journals.asm.org/doi/full/10.1128/aac.00579-09)

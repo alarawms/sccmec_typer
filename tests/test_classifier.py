@@ -182,3 +182,46 @@ class TestEdgeCases:
         ]
         result = classify_sccmec(hits)
         assert any("Split" in w for w in result["warnings"])
+
+
+class TestClassC2RequiresFusC:
+    """Regression: the class C2 mec complex of SCCmec V is IS431-fusC-mecA.
+
+    A rules set that did not require fusC called every element with mecA plus
+    oppositely-oriented IS431 copies "Type V". In the 48-sample ONT rerun that
+    over-called s3 (ST1482), s53 (ST30) and s7 (ST361), none of which carry
+    fusC on independent BLASTN of the assembly.
+    """
+
+    def test_genuine_type_V_is_still_type_V(self, type_V_hits):
+        """With fusC present the call must not change."""
+        result = classify_sccmec(type_V_hits)
+        assert result["mec_complex"] == "Class C2"
+        assert result["sccmec_type"] == "Type V"
+        assert not any("without fusC" in w for w in result["warnings"])
+
+    def test_class_c2_like_without_fusC_is_not_type_V(self, typeV_no_fusC_hits):
+        result = classify_sccmec(typeV_no_fusC_hits)
+        assert result["sccmec_type"] != "Type V"
+        assert result["mec_complex"] != "Class C2"
+
+    def test_discordance_is_reported_not_silent(self, typeV_no_fusC_hits):
+        """The case must be visible in the warnings, not just become Unknown."""
+        result = classify_sccmec(typeV_no_fusC_hits)
+        assert any("without fusC" in w for w in result["warnings"]), result["warnings"]
+
+    def test_ccr_type_5_is_still_reported(self, typeV_no_fusC_hits):
+        """The ccr complex call is independent of the mec complex call."""
+        result = classify_sccmec(typeV_no_fusC_hits)
+        assert "Type 5" in result["ccr_complex"]
+
+    def test_class_B_without_fusC_does_not_warn_about_c2(self):
+        """Class B is IS1272-driven; its warning must not claim a C2 problem."""
+        from tests.conftest import make_hit
+        hits = [
+            make_hit("mecA"), make_hit("IS1272"), make_hit("IS431"),
+            make_hit("ccrA2"), make_hit("ccrB2"),
+        ]
+        result = classify_sccmec(hits)
+        assert result["mec_complex"] == "Class B"
+        assert not any("Class C2-like" in w for w in result["warnings"])
